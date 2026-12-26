@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#111827">
-<title>PlayX Games | 5 Mobile Games</title>
+<title>PlayX Games | 15 Mobile Games</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f8fafc;font-family:system-ui,Arial,sans-serif}
 header{text-align:center;padding:18px 12px 10px}h1{margin:0;font-size:25px}header p{margin:6px 0;color:#aab6cc;font-size:13px}
@@ -28,17 +28,18 @@ canvas{display:block;width:min(100%,420px);height:auto;aspect-ratio:1;margin:10p
 </style>
 </head>
 <body>
-<header><h1>🎮 PlayX Games</h1><p>5 fun mobile games • Tap to play</p></header>
+<header><h1>🎮 PlayX Games</h1><p>15 fun mobile games • Tap to play</p></header>
 <nav id="tabs">
 <button class="active" data-game="snake">🐍 Snake</button><button data-game="ttt">⭕ Tic Tac Toe</button>
 <button data-game="memory">🧠 Memory</button><button data-game="breakout">🧱 Breakout</button><button data-game="2048">🔢 2048</button>
+<button data-game="rps">✊ RPS</button><button data-game="guess">🔢 Guess</button><button data-game="tap">⚡ Tap</button><button data-game="mole">🐹 Whack-a-Mole</button><button data-game="simon">🟩 Simon</button><button data-game="math">➗ Math</button><button data-game="coin">🪙 Coin Flip</button><button data-game="reaction">⏱️ Reaction</button><button data-game="color">🎨 Color Match</button><button data-game="quiz">❓ Quick Quiz</button>
 </nav>
 <main><section class="panel" id="game"></section></main>
 <script>
 const root=document.getElementById('game'), tabs=[...document.querySelectorAll('nav button')];
 let cleanup=()=>{};
 function shell(title,hint,body){root.innerHTML=`<h2>${title}</h2><p class="hint">${hint}</p>${body}`}
-function choose(name){cleanup();cleanup=()=>{};tabs.forEach(b=>b.classList.toggle('active',b.dataset.game===name));({snake,ttt,memory,breakout,g2048}[name])()}
+function choose(name){cleanup();cleanup=()=>{};tabs.forEach(b=>b.classList.toggle('active',b.dataset.game===name));({snake,ttt,memory,breakout,g2048,rps,guess,tap,mole,simon,math,coin,reaction,color,quiz}[name])()}
 tabs.forEach(b=>b.onclick=()=>choose(b.dataset.game));
 function snake(){
  shell('🐍 Snake','Eat the dots. Use arrow keys or the touch buttons.',`<div class="center score" id="ss">Score: 0</div><canvas id="sc" width="360" height="360"></canvas><div class="dpad"><span></span><button data-d="up">▲</button><span></span><button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button></div><div class="controls"><button class="action" id="sr">Restart</button></div>`);
@@ -85,6 +86,30 @@ function g2048(){
  let sx=0,sy=0;board.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});board.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>25)move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))},{passive:true});
  document.getElementById('new2048').onclick=()=>{a.fill(0);score=0;ended=false;spawn();spawn();render()};spawn();spawn();render();cleanup=()=>document.removeEventListener('keydown',key);
 }
-choose('snake');
-</script>
-</body></html>
+
+function rps(){
+ shell('✊ Rock Paper Scissors','Choose your move and play against the computer.',`<div class="center score" id="rpsout">Ready?</div><div class="controls"><button class="action" data-rps="Rock">✊ Rock</button><button class="action" data-rps="Paper">✋ Paper</button><button class="action" data-rps="Scissors">✌️ Scissors</button></div><div class="center" id="rpsscore">You: 0 • Computer: 0</div>`);
+ let you=0,pc=0;root.querySelectorAll('[data-rps]').forEach(b=>b.onclick=()=>{let a=b.dataset.rps,opts=['Rock','Paper','Scissors'],c=opts[Math.floor(Math.random()*3)],res=a===c?'Draw!':((a==='Rock'&&c==='Scissors')||(a==='Paper'&&c==='Rock')||(a==='Scissors'&&c==='Paper'))?'You win!':'Computer wins!';if(res==='You win!')you++;if(res==='Computer wins!')pc++;document.getElementById('rpsout').textContent=`You: ${a} • Computer: ${c} • ${res}`;document.getElementById('rpsscore').textContent=`You: ${you} • Computer: ${pc}`});
+}
+function guess(){
+ shell('🔢 Number Guess','I picked a number from 1 to 50. Can you find it?',`<div class="center score" id="gmsg">Enter a number to start.</div><div class="controls"><input id="gnum" type="number" min="1" max="50" placeholder="1 to 50" style="width:130px;padding:12px;border-radius:10px;border:0;font-size:18px"><button class="action" id="gcheck">Guess</button></div><div class="center" id="gtries">Attempts: 0</div><div class="controls"><button class="action" id="grestart">New number</button></div>`);
+ let target=Math.floor(Math.random()*50)+1,n=0,done=false;const msg=document.getElementById('gmsg'),inp=document.getElementById('gnum');function go(){let v=Number(inp.value);if(!v||v<1||v>50){msg.textContent='Enter a number from 1 to 50.';return}if(done)return;n++;document.getElementById('gtries').textContent='Attempts: '+n;if(v===target){msg.textContent='🎉 Correct! You found it!';done=true}else msg.textContent=v<target?'Too low! Try higher.':'Too high! Try lower.';inp.value=''}document.getElementById('gcheck').onclick=go;document.getElementById('grestart').onclick=()=>{target=Math.floor(Math.random()*50)+1;n=0;done=false;msg.textContent='New number ready!';document.getElementById('gtries').textContent='Attempts: 0'};
+}
+function tap(){
+ shell('⚡ Tap Challenge','Tap the button as many times as you can in 10 seconds.',`<div class="center score" id="tapcount">Taps: 0</div><div class="center score" id="taptime">Time: 10</div><div class="controls"><button class="action" id="tapbtn" style="font-size:24px;padding:28px 45px">TAP!</button><button class="action" id="tapreset">Start / Restart</button></div>`);
+ let count=0,left=10,active=false,timer=null;const b=document.getElementById('tapbtn');function start(){clearInterval(timer);count=0;left=10;active=true;document.getElementById('tapcount').textContent='Taps: 0';document.getElementById('taptime').textContent='Time: 10';timer=setInterval(()=>{left--;document.getElementById('taptime').textContent='Time: '+left;if(left<=0){active=false;clearInterval(timer);document.getElementById('taptime').textContent='Time up! Final taps: '+count}},1000)}b.onclick=()=>{if(active){count++;document.getElementById('tapcount').textContent='Taps: '+count}};document.getElementById('tapreset').onclick=start;start();cleanup=()=>clearInterval(timer);
+}
+function mole(){
+ shell('🐹 Whack-a-Mole','Tap the mole whenever it appears. Score as many as you can in 20 seconds!',`<div class="center score" id="molescore">Score: 0</div><div class="center" id="moletime">Time: 20</div><div class="grid ttt" id="molegrid"></div><div class="controls"><button class="action" id="molestart">Start / Restart</button></div>`);
+ const g=document.getElementById('molegrid');let score=0,left=20,pos=-1,timer=null,active=false;function draw(){g.innerHTML='';for(let i=0;i<9;i++){let b=document.createElement('button');b.className='cell';b.textContent=i===pos?'🐹':'🕳️';b.onclick=()=>{if(active&&i===pos){score++;document.getElementById('molescore').textContent='Score: '+score;pos=-1;draw()}};g.append(b)}}function start(){clearInterval(timer);score=0;left=20;active=true;pos=Math.floor(Math.random()*9);document.getElementById('molescore').textContent='Score: 0';document.getElementById('moletime').textContent='Time: 20';draw();timer=setInterval(()=>{left--;pos=Math.floor(Math.random()*9);document.getElementById('moletime').textContent='Time: '+left;draw();if(left<=0){active=false;clearInterval(timer);pos=-1;draw();document.getElementById('moletime').textContent='Finished! Score: '+score}},1000)}document.getElementById('molestart').onclick=start;start();cleanup=()=>clearInterval(timer);
+}
+function simon(){
+ shell('🟩 Simon Says','Remember the color sequence and repeat it in the same order.',`<div class="center score" id="simonmsg">Press Start to play.</div><div class="grid ttt" id="simongrid"><button class="cell" data-s="0" style="background:#16a34a">🟩</button><button class="cell" data-s="1" style="background:#dc2626">🟥</button><button class="cell" data-s="2" style="background:#2563eb">🟦</button><button class="cell" data-s="3" style="background:#eab308">🟨</button></div><div class="controls"><button class="action" id="simonstart">Start</button></div>`);
+ let seq=[],step=0,locked=true;const msg=document.getElementById('simonmsg'),buttons=[...root.querySelectorAll('[data-s]')];function flash(i){let b=buttons[i],old=b.style.filter;b.style.filter='brightness(2)';setTimeout(()=>b.style.filter=old,300)}function showSeq(){locked=true;let i=0;let t=setInterval(()=>{if(i>=seq.length){clearInterval(t);locked=false;step=0;msg.textContent='Your turn!';return}flash(seq[i++])},550)}function start(){seq=[Math.floor(Math.random()*4)];msg.textContent='Watch carefully...';showSeq()}document.getElementById('simonstart').onclick=start;buttons.forEach((b,i)=>b.onclick=()=>{if(locked)return;flash(i);if(seq[step]!==i){msg.textContent='Game over! You reached level '+seq.length+'. Press Start.';locked=true;return}step++;if(step===seq.length){seq.push(Math.floor(Math.random()*4));msg.textContent='Correct! Next level...';setTimeout(showSeq,600)}});
+}
+function math(){
+ shell('➗ Math Sprint','Solve as many quick maths questions as you can.',`<div class="center score" id="mathq">Press Start!</div><div class="controls"><input id="mathans" type="number" placeholder="Your answer" style="width:140px;padding:12px;border-radius:10px;border:0;font-size:18px"><button class="action" id="mathsubmit">Submit</button></div><div class="center" id="mathscore">Score: 0</div><div class="controls"><button class="action" id="mathstart">Start / Restart</button></div>`);
+ let a=0,b=0,op='+',score=0,ready=false;const q=document.getElementById('mathq'),inp=document.getElementById('mathans');function next(){a=Math.floor(Math.random()*20)+1;b=Math.floor(Math.random()*20)+1;op=['+','−','×'][Math.floor(Math.random()*3)];if(op==='−'&&b>a)[a,b]=[b,a];q.textContent=`${a} ${op} ${b} = ?`;ready=true}function start(){score=0;document.getElementById('mathscore').textContent='Score: 0';next()}function submit(){if(!ready)return;let ans=op==='+'?a+b:op==='−'?a-b:a*b;if(Number(inp.value)===ans){score++;q.textContent='Correct!';}else q.textContent='Not quite. Answer: '+ans;document.getElementById('mathscore').textContent='Score: '+score;ready=false;inp.value='';setTimeout(next,650)}document.getElementById('mathstart').onclick=start;document.getElementById('mathsubmit').onclick=submit;start();
+}
+function coin(){
+ shell('🪙 Coin Flip','Choose heads or tails, then flip the coin.',`<div class="center" style="font-size:72px;margin:25px" id="coinface">🪙</div><div class="center score" id="coinmsg">Ready?</div><div class="controls"><button class="action" data-co
